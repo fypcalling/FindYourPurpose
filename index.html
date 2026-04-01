@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FYP - Find Your Purpose</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<!-- jsPDF untuk export PDF - Updated CDN -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<style>
+body{
+margin:0;
+background: linear-gradient(135deg, #0b1e3d, #1b3a6b, #2a4f8f);
+color:#ffffff;
+font-family: 'Playfair Display', serif;
+}
+
+/* TEXT BIASA */
+p, input, select, textarea, button {
+font-family: 'Georgia', sans-serif;
+}
+
+/* NAVBAR */
+nav{
+background: linear-gradient(90deg, rgba(11,30,61,0.8), rgba(27,58,107,0.8));
+backdrop-filter: blur(10px);
+padding:14px;
+position:sticky;
+top:0;
+z-index:1000;
+border-bottom:1px solid rgba(255,255,255,0.15);
+}
+
+.nav-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.hamburger{
+font-size:22px;
+cursor:pointer;
+display:none;
+}
+
+.nav-links{
+display:flex;
+gap:10px;
+margin-top:10px;
+}
+
+.nav-links button{
+background:rgba(255,255,255,0.05);
+border:none;
+color:white;
+padding:8px 14px;
+border-radius:20px;
+cursor:pointer;
+transition:0.3s;
+}
+
+/* hover glow */
+.nav-links button:hover{
+background:rgba(255,255,255,0.15);
+transform:translateY(-2px);
+}
+
+/* MOBILE MODE */
+@media (max-width: 600px){
+
+.hamburger{
+display:block;
+}
+
+.nav-links{
+display:none;
+flex-direction:column;
+gap:8px;
+margin-top:10px;
+}
+
+.nav-links.show{
+display:flex;
+}
+
+}
+
+/* CONTAINER */
+.container{
+max-width:900px;
+margin:auto;
+padding:30px;
+}
+
+/* HEADINGS */
+h1,h2,h3{
+font-weight:500;
+letter-spacing:0.5px;
+}
+
+/* CARD (GLASS EFFECT ✨) */
+.card{
+background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(167,199,231,0.15));
+backdrop-filter: blur(12px);
+padding:22px;
+border-radius:16px;
+margin:18px 0;
+border:1px solid rgba(255,255,255,0.15);
+transition:0.3s;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.card:hover{
+transform:translateY(-4px);
+box-shadow:0 15px 35px rgba(0,0,0,0.35);
+}
+
+/* BUTTON (SOFT GLOW ✨) */
+button.main{
+background: linear-gradient(135deg, #ffffff, #d6e6f5);
+color:#0b1e3d;
+border:none;
+padding:12px;
+width:100%;
+border-radius:10px;
+cursor:pointer;
+margin-top:15px;
+font-weight:600;
+transition:0.3s;
+}
+
+button.main:hover{
+box-shadow:0 0 20px rgba(167,199,231,0.8);
+transform:translateY(-2px);
+}
+
+/* INPUT */
+select,input,textarea{
+width:100%;
+padding:10px;
+margin-top:8px;
+border-radius:8px;
+border:none;
+background:rgba(167,199,231,0.15);
+color:white;
+outline:none;
+transition:0.2s;
+}
+
+option{
+color:black;
+background:white;
+}
+
+select:focus,input:focus,textarea:focus{
+background:rgba(255,255,255,0.25);
+}
+
+/* placeholder */
+input::placeholder,
+textarea::placeholder{
+color:white;
+opacity:0.7;
+}
+
+/* LINKS */
+a{
+color:#ffffff;
+text-decoration:none;
+border-bottom:1px dashed rgba(255,255,255,0.5);
+}
+
+a:hover{
+opacity:0.7;
+}
+
+/* HERO */
+.hero{
+text-align:center;
+margin-top:50px;
+}
+
+.hero h1{
+font-size:38px;
+letter-spacing:1px;
+}
+
+.hero p{
+opacity:0.85;
+line-height:1.6;
+font-size:15px;
+max-width:600px;
+margin:auto;
+}
+
+/* subtle animation */
+.card, button, input{
+transition: all 0.25s ease;
+}
+
+.hidden{
+display:none;
+}
+
+/* PDF Export Button */
+.btn-export{
+background: linear-gradient(135deg, #4CAF50, #66BB6A) !important;
+margin-top: 20px !important;
+}
+
+.btn-export:hover{
+box-shadow: 0 0 20px rgba(76, 175, 80, 0.8) !important;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+
+<div class="nav-header">
+<h2>FYP</h2>
+<div class="hamburger" onclick="toggleMenu()">☰</div>
+</div>
+
+<div id="navMenu" class="nav-links">
+<button onclick="show('home')">Home</button>
+<button onclick="show('test')">Assessment</button>
+<button onclick="show('tipe')">Tipe</button>
+<button onclick="show('jurusan')">Jurusan</button>
+<button onclick="show('karier')">Karier</button>
+<button onclick="show('explore')">Explore</button>
+<button onclick="show('profile')">My FYP Space</button>
+</div>
+
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home">
+<div class="hero">
+<h1>Find Your Purpose (FYP) 🌱</h1>
+
+<p>
+FYP adalah platform eksplorasi karier berbasis psikologi yang membantu siswa 
+memahami minat, kepribadian, dan nilai hidup mereka.
+</p>
+
+<p>
+Melalui assessment RIASEC, kamu akan mendapatkan gambaran tipe kepribadianmu, 
+rekomendasi jurusan, serta pilihan karier yang sesuai.
+</p>
+
+<div class="card">
+<h3>Cara Menggunakan:</h3>
+<p>1. Kerjakan assessment di menu "Assessment"</p>
+<p>2. Lihat hasil tipe kepribadianmu</p>
+<p>3. Eksplor jurusan & karier yang sesuai</p>
+<p>4. Isi vision & reflection di "My FYP Space"</p>
+<p>5. Export hasil sebagai PDF</p>
+</div>
+
+</div>
+</div>
+
+<!-- TEST -->
+<div id="test" class="hidden">
+<h2>Career Assessment</h2>
+<div id="questions"></div>
+
+<hr style="margin:30px 0">
+
+<button class="main" onclick="calculate()">Lihat Hasil</button>
+<div id="hasil" style="margin-top:30px;"></div>
+</div>
+
+<!-- TIPE -->
+<div id="tipe" class="hidden">
+<h2>Tipe Kamu</h2>
+<div id="tipeDetail"></div>
+</div>
+
+<!-- JURUSAN -->
+<div id="jurusan" class="hidden">
+<h2>Jurusan</h2>
+
+<input id="searchJurusan" placeholder="Cari jurusan..." onkeyup="renderJurusan()">
+
+<select id="filterJurusan" onchange="renderJurusan()">
+<option value="all">Semua</option>
+<option value="my">Sesuai Hasil Saya</option>
+<option value="R">Realistic</option>
+<option value="I">Investigative</option>
+<option value="A">Artistic</option>
+<option value="S">Social</option>
+<option value="E">Enterprising</option>
+<option value="C">Conventional</option>
+</select>
+
+<div id="jurusanList"></div>
+</div>
+
+<!-- KARIER -->
+<div id="karier" class="hidden">
+<h2>Karier</h2>
+
+<input id="searchKarier" placeholder="Cari karier..." onkeyup="renderKarier()">
+
+<select id="filterKarier" onchange="renderKarier()">
+<option value="all">Semua</option>
+<option value="my">Sesuai Hasil Saya</option>
+<option value="R">Realistic</option>
+<option value="I">Investigative</option>
+<option value="A">Artistic</option>
+<option value="S">Social</option>
+<option value="E">Enterprising</option>
+<option value="C">Conventional</option>
+</select>
+
+<div id="karierList"></div>
+</div>
+
+<!-- EXPLORE -->
+<div id="explore" class="hidden">
+<h2>Explore Resources</h2>
+
+<p style="opacity:0.8;">
+Temukan informasi terbaru tentang jurusan, karier, dan dunia kerja melalui konten edukatif dari berbagai platform.
+</p>
+
+<div class="card">
+<h3>Instagram</h3>
+<ul>
+<li><a href="https://www.instagram.com/ruangguru/" target="_blank">Ruangguru</a></li>
+<li><a href="https://www.instagram.com/zenius.education/" target="_blank">Zenius</a></li>
+<li><a href="https://www.instagram.com/kelaskaryawan.id/" target="_blank">Kelaskaryawan</a></li>
+<li><a href="https://www.instagram.com/edukasi.karier/" target="_blank">Edukasi Karier</a></li>
+</ul>
+</div>
+
+<div class="card">
+<h3>YouTube</h3>
+<ul>
+<li><a href="https://www.youtube.com/@ZeniusEducation" target="_blank">Zenius Education</a></li>
+<li><a href="https://www.youtube.com/@Ruangguru" target="_blank">Ruangguru</a></li>
+<li><a href="https://www.youtube.com/@KokBisa" target="_blank">Kok Bisa?</a></li>
+<li><a href="https://www.youtube.com/@SatuPersenIndonesianLifeSchool" target="_blank">Satu Persen</a></li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Tips</h3>
+<p>
+Gunakan sumber ini untuk memahami realita jurusan dan karier secara lebih mendalam,
+mulai dari pengalaman mahasiswa hingga dunia kerja.
+</p>
+</div>
+
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="hidden">
+
+<h2>My FYP Space ✨</h2>
+
+<div class="card">
+<h3>RIASEC Kamu</h3>
+<p id="riasecProfile"></p>
+</div>
+
+<div class="card">
+<h3>MBTI Kamu</h3>
+<select id="mbtiSelect">
+<option value="">Pilih MBTI</option>
+<option>INFP</option>
+<option>INFJ</option>
+<option>INTP</option>
+<option>INTJ</option>
+<option>ISFP</option>
+<option>ISFJ</option>
+<option>ISTP</option>
+<option>ISTJ</option>
+<option>ENFP</option>
+<option>ENFJ</option>
+<option>ENTP</option>
+<option>ENTJ</option>
+<option>ESFP</option>
+<option>ESFJ</option>
+<option>ESTP</option>
+<option>ESTJ</option>
+</select>
+
+<button class="main" onclick="saveMBTI()">Simpan MBTI</button>
+<p id="mbtiResult"></p>
+</div>
+
+<div class="card">
+<h3>✨ Vision Board</h3>
+
+<label>🌸 Diri kamu 10 tahun lagi</label>
+<textarea id="vision1" placeholder="Aku ingin menjadi..." style="height:80px;"></textarea>
+
+<label>🌊 Goals hidup utama</label>
+<textarea id="vision2" placeholder="Hal paling penting yang ingin aku capai..." style="height:80px;"></textarea>
+
+<label>💫 Hal yang membuat aku bahagia</label>
+<textarea id="vision3" placeholder="Apa yang bikin hidup aku meaningful?" style="height:80px;"></textarea>
+
+<label>🌱 Nilai hidup yang aku pegang</label>
+<textarea id="vision4" placeholder="Contoh: kebebasan, stabilitas, impact..." style="height:80px;"></textarea>
+
+<button class="main" onclick="saveVision()">Simpan Vision</button>
+</div>
+
+
+<div class="card">
+<h3>🚀 Career Mapping</h3>
+
+<label>📅 Rencana 3–6 bulan ke depan</label>
+<textarea id="plan1" placeholder="Langkah kecil yang bisa aku mulai..." style="height:80px;"></textarea>
+
+<label>🎯 Target jangka menengah</label>
+<textarea id="plan2" placeholder="Dalam 1–3 tahun aku ingin..." style="height:80px;"></textarea>
+
+<label>🧠 Skill yang perlu dikembangkan</label>
+<textarea id="plan3" placeholder="Skill apa yang perlu aku pelajari?" style="height:80px;"></textarea>
+
+<label>⚡ Action nyata</label>
+<textarea id="plan4" placeholder="Langkah konkret yang bisa aku lakukan mulai sekarang..." style="height:80px;"></textarea>
+
+<button class="main" onclick="savePlan()">Simpan Plan</button>
+</div>
+
+
+<div class="card">
+<h3>🪞 Refleksi Diri</h3>
+
+<label>1. Apa yang paling penting dalam hidup aku?</label>
+<textarea id="ref1" style="height:70px;"></textarea>
+
+<label>2. Kapan aku merasa paling hidup / excited?</label>
+<textarea id="ref2" style="height:70px;"></textarea>
+
+<label>3. Apa ketakutan terbesarku tentang masa depan?</label>
+<textarea id="ref3" style="height:70px;"></textarea>
+
+<label>4. Apa kekuatan terbesar yang aku punya?</label>
+<textarea id="ref4" style="height:70px;"></textarea>
+
+<label>5. Hidup seperti apa yang sebenarnya aku inginkan?</label>
+<textarea id="ref5" style="height:70px;"></textarea>
+
+<button class="main" onclick="saveRefleksi()">Simpan Refleksi</button>
+</div>
+
+<!-- PDF EXPORT -->
+<div class="card">
+<h3>📥 Export Results</h3>
+<p style="opacity:0.8;">Unduh semua hasil assessment, vision, plan, dan refleksi kamu sebagai PDF.</p>
+<button class="main btn-export" onclick="exportToPDF()">📥 Download as PDF</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// ===== RIASEC HEXAGON SCORING =====
+const adjacencyMap = {
+  'R': {'I': 1, 'A': 2, 'S': 3, 'E': 2, 'C': 1},
+  'I': {'R': 1, 'A': 1, 'S': 2, 'E': 3, 'C': 2},
+  'A': {'I': 1, 'S': 1, 'E': 2, 'C': 3, 'R': 2},
+  'S': {'A': 1, 'E': 1, 'C': 2, 'R': 3, 'I': 2},
+  'E': {'S': 1, 'C': 1, 'R': 2, 'I': 3, 'A': 2},
+  'C': {'E': 1, 'R': 1, 'I': 2, 'A': 3, 'S': 2}
+};
+
+function getDistance(type1, type2) {
+  if(type1 === type2) return 0;
+  return adjacencyMap[type1][type2];
+}
+
+function calculateRIASECScore(userCode, jurusanCocok) {
+  // userCode = ["S", "A", "I"]
+  // jurusanCocok = ["S", "A", "I"] or similar
+  
+  // EXACT MATCH
+  if(JSON.stringify(userCode) === JSON.stringify(jurusanCocok)){
+    return 1000;
+  }
+  
+  let pos1Match = userCode[0] === jurusanCocok[0];
+  let pos2Match = userCode[1] === jurusanCocok[1];
+  let pos3Match = userCode[2] === jurusanCocok[2];
+  
+  // TOP 2 MATCH (pos1 & pos2 cocok)
+  if(pos1Match && pos2Match){
+    let score = 880;
+    let dist3 = getDistance(userCode[2], jurusanCocok[2]);
+    if(dist3 === 1) score += 20;
+    else if(dist3 === 2) score += 10;
+    return score;
+  }
+  
+  // POS1 & POS3 MATCH
+  if(pos1Match && pos3Match){
+    let score = 820;
+    let dist2 = getDistance(userCode[1], jurusanCocok[1]);
+    if(dist2 === 1) score += 30;
+    else if(dist2 === 2) score += 15;
+    return score;
+  }
+  
+  // ONLY POS1 MATCH
+  if(pos1Match){
+    let score = 700;
+    let dist2 = getDistance(userCode[1], jurusanCocok[1]);
+    let dist3 = getDistance(userCode[2], jurusanCocok[2]);
+    
+    if(dist2 === 1 && dist3 === 1) score += 100;
+    else if(dist2 === 1 || dist3 === 1) score += 50;
+    else if(dist2 === 2 && dist3 === 2) score += 25;
+    else if(dist2 === 2 || dist3 === 2) score += 10;
+    
+    return score;
+  }
+  
+  // SAME 3 LETTERS, DIFFERENT ORDER
+  let sameLetters = jurusanCocok.every(t => userCode.includes(t)) &&
+                    userCode.every(t => jurusanCocok.includes(t));
+  
+  if(sameLetters){
+    let displacement = 0;
+    for(let i = 0; i < 3; i++){
+      let userIdx = userCode.indexOf(jurusanCocok[i]);
+      displacement += Math.abs(userIdx - i);
+    }
+    
+    if(displacement === 2) return 840;
+    else if(displacement === 4) return 600;
+    else return 530;
+  }
+  
+  // PARTIAL MATCH (2 letters)
+  let letterMatches = jurusanCocok.filter(t => userCode.includes(t)).length;
+  
+  if(letterMatches === 2){
+    let score = 350;
+    for(let i = 0; i < 3; i++){
+      if(userCode.includes(jurusanCocok[i])){
+        let userIdx = userCode.indexOf(jurusanCocok[i]);
+        if(Math.abs(userIdx - i) <= 1) score += 50;
+      }
+    }
+    return score;
+  }
+  
+  // PARTIAL MATCH (1 letter)
+  if(letterMatches === 1) return 100;
+  
+  // NO MATCH
+  return 0;
+}
+
+// ==================== DATA ====================
+
+// DATA JURUSAN
+let jurusanData = [
+{name:"Psikologi", tipe:"S", cocok:["S", "I", "A"], desc:"Bidang studi ilmiah yang mempelajari perilaku, pikiran, emosi, dan proses mental manusia, baik secara normal maupun abnormal.", kampus:"UI, UGM, UNPAD, UNAIR, UPH, Atma Jaya, UNTAR, UBM", sub:"Psikologi klinis, Psikologi Industri dan Organisasi, Psikologi Pendidikan, Psikologi Perkembangan, Psikologi Sosial, Psikologi Kognitif, Psikologi Forensik, Psikologi Kesehatan, Neuropsikologi", potkarier:"Clinical Psychologist, Psychotherapist, School Psychologist, HR Specialist, UX Researcher, Forensic Psychologist, Academic Researcher"},
+{name:"Keperawatan", tipe:"S", cocok:["S", "I", "R"], desc:"Mempelajari kombinasi antara ilmu sains, dan humaniora, tidak hanya belajar cara medis merawat tubuh yang sakit, tetapi jga cara mendampingi pasien secara psikologis dan sosial.", kampus:"UI, UGM, UNAIR, UNPAD, UNDIP", sub:"Medikal Bedah, Maternitas, Jiwa, Anak, Komunitas, Darurat dan Kritis", potkarier:"Perawat Klinis, Dosen, Asuransi Kesehatan"},
+{name:"Hubungan Internasional", tipe:"S", cocok:["S", "E", "I"], desc:"Jurusan yang mempelajari interaksi antarnegara, organisasi internasional, perusahaan multinasional, isu global seperti perdamaian, ekonomi dan HAM.", kampus:"UI, UGM, UNPAD, UNAIR, BINUS, UPH", sub:"Diplomasi dan Negosiasi, Keamanan Internasional, Ekonomi Politik Internasional, Studi Kawasan", potkarier:"Diplomat, International Officer, Analis Risiko Politik, Government Relations"},
+{name:"Pendidikan", tipe:"S", cocok:["S", "A", "C"], desc:"Mempelajari materi akademik, fokus pada Pedagogi, psikologi anak, manajemen kelas, pengembangan kurikulum.", kampus:"UNJ, UPI, UNY, UM", sub:"PGSD, PG PAUD, PLB, BK, Pendidikan Bidang Studi", potkarier:"Konselor, Guru BK, Tutor, Intstructional Designer"},
+{name:"Pariwisata", tipe:"S", cocok:["S", "E", "C"], desc:"Mempelajari manajemen perjalanan wisata, perencanaan acara, strategi pelayanan, pengelolaan destinasi secara berkelanjutan.", kampus:"UPH, UGM, UNUD, UB", sub:"Manajemen Perhotelan, Manajemen Destinasi Pariwisata, Manajemen Bisnis Perjalanan, dan Mice", potkarier:"Tour Guide, Manajer Destinasi/Resort, Event Planner, Konsultan Pariwisata"},
+{name:"Manajemen SDM", tipe:"S", cocok:["S", "E", "C"], desc:"Mempelajari cara merekrut, melatih, mengevaluasi dan memberikan kompensasi kepada karyawan untuk meningkatkan kinerja organisasi secara keseluruhan.", kampus:"UGM, UNAIR, UI, IPB, BINUS, UNS, UB, UPH, Trisakti, TELKOM", sub:"Rekrutmen & Seleksi, Pelatihan & Pengembangan, Manajemen Kinerja, Kompensasi & Benefit, dan Hubungan Industrial", potkarier:"HR Generalist, Recruitment Specialist, HR Consultant, Industrial Relations Manager"},
+{name:"Ilmu Kesejahteraan Sosial", tipe:"S", cocok:["S", "C", "E"], desc:"Jurusan ini untuk memperbaiki keberfungsian sosial seseorang dalam llingkungannya.", kampus:"UI, UNPAD", sub:"Kesejahteraan Anak & Keluarga, Kesehatan Mental Sosial, Pengembangan Masyarakat, Corporate Social Responsibility, Kesejahteraan Social Industri", potkarier:"Pekerja Sosial Profesional, Community Development Officer, Analis Kebijakan Sosial, Konselor Rehabilitasi"},
+{name:"Sosiologi", tipe:"S", cocok:["S", "I", "A"], desc:"Mempelajari perilaku kelompok dan struktur masyarakat secara makro. Anda akan menganalisis fenomena seperti kemiskinan, ketimpangan sosial, perubahan gaya hidup digital, hingga konflik antar golongan.", kampus:"UI, UGM, UNAIR, UNJ, UNS", sub:"Sosiologi Pembangunan, Sosiologi Digital, Sosiologi Perkotaan/ Pedesaan, Kriminologi Sosial.", potkarier:"Analis Kebijakan Publik, Market Researcher, Urban Planner, Analis Data Sosial"},
+{name:"Antropologi", tipe:"S", cocok:["S", "I", "A"], desc:"Mempelajari manusia melalui aspek budaya, tradisi, dan nilai-nilai yang dianut.", kampus:"UI, UGM, UNPAD, UB", sub:"Antropologi Kesehatan, Antropologi Agama, Antropologi Ragawi, Antropologi Ekonomi", potkarier:"Konsultan Budaya, Etnografer, Staf Museum/Cagar Budaya, Antropolog Forensik"},
+{name:"Terapi Okupasi", tipe:"S", cocok:["S", "A", "I"], desc:"Terapis okupasi fokus pada kemampuan fungsional sehari-hari, terutama koordinasi motorik halus dan aspek kognitif.", kampus:"UI", sub:"Pediatri, Geriatri, Rehabilitasi Fisik & Neurologi, Kesehatan Mental, Ergonomi dan Kesehatan Kerja.", potkarier:"Terapis Okupasi Klinis, Terapis Sekolah, Instruktur/Dosen"},
+{name:"Terapi Wicara", tipe:"S", cocok:["S", "A", "I"], desc:"Mempelajari anatomi mulut dan tenggorokan, mekanisme otak dalam memproses bahasa, hingga psikologi komunikasi.", kampus:"Poltekkes Kemenkes Surakarta", sub:"Pediatri, Geriatri & Neurologi, Gangguan Menelan, Kelancaran dan Suara.", potkarier:"Dosen, Terapis WIcara, Klinik Tumbuh kembang, Praktik Mandiri, Konsultan Sekolah Inklusi"},
+{name:"Pembangunan Sosial dan Kesejahteraan", tipe:"S", cocok:["S", "E", "C"], desc:"Mempelajari bagaimana perubahan sosial yang terencana dapat meningkatkan taraf hidup masyarakat dengan menggabungkan aspek sosial dan ekonomi secara dinamis.", kampus:"UGM", sub:"Pemberdayaan Masyarakat, Kebijakan Sosial & Kemiskinan, Corporate Social Responsibility, Sosiopreneur & Kewirausahaan Sosial.", potkarier:"Social Development Specialist, Analyst Kebijakan Sosial, Sociopreneur"},
+{name:"Pendidikan Luar Biasa", tipe:"S", cocok:["S", "A", "C"], desc:"Jurusan yang melatih untuk menjadi tenaga pendidik profesional bagi anak-anak denagn kebutuhan khusus", kampus:"UPI, UNY, UNS, UNJ, UNESA", sub:"Pendidikan Tunanetra, Tunarungu, Tunagrahita, Tunadaksa, Autisme dan ADHD, Pendidikan Inklusif", potkarier:"Guru SLB, Guru Pembimbing Khusus, Konsultan Pendidikan Khusus, Penyusun Kurikulum Inklusif"},
+{name:"Kedokteran", tipe:"I", cocok:["I", "S", "R"], desc:"Mempelajari tubuh manusia, penyakit, dan cara mengobatinya melalui observasi mendalam, diagnosis logis, dan tindakan medis praktis", kampus:"UI, UGM, UNAIR, UNS, UPH, UNPAD, Atma Jaya", sub:"Bedah, Kedokteran Anak, Penyakit Dalam, Radiologi", potkarier:"Dokter, Dokter Spesialis, Peneliti Medis, Akademisi"},
+{name:"Informatika", tipe:"I", cocok:["I", "R", "C"], desc:"Fokus pada logika algoritma, pengembangan sistem kompleks, dan pemecahan masalah teknis melalui kode pemrograman dan struktur data", kampus:"ITB, UI, BINUS, ITS, TELKOM, UMN", sub:"Artificial Intelligence, Data Science, Software Engineering", potkarier:"Data Scientist, Software Architect, Peneliti AI"},
+{name:"Teknik Kimia", tipe:"I", cocok:["I", "R", "C"], desc:"Menganalisis perubahan materi secara kimiawi dan fisik untuk mengubah bahan mentah menjadi produk bernilai tinggi secara massal dan efisien.", kampus:"UI, ITS, UGM, ITB, UNPAR", sub:"Teknologi Polimer, Teknik Reaksi Kimia, Manajemen Energi", potkarier:"Process Engineer, Peneliti Kimia Industri, Ahli Lingkungan"},
+{name:"Farmasi", tipe:"I", cocok:["I", "R", "C"], desc:"Meneliti struktur kimia obat-obatan, cara kerjanya di dalam tubuh, serta memastikan akurasi dosis dan keamanan racikan obat secara laboratorium.", kampus:"ITB, UI, UGM, USD, UBAYA, UNPAD", sub:"Farmasi Klinik, Teknologi Farmasi, Farmakologi, Bioteknologi", potkarier:"Apoteker, Formulator Obat, Peneliti Lab"},
+{name:"Aktuaria", tipe:"I", cocok:["I", "C", "E"], desc:"Menggunakan teori peluang dan statistik untuk menganalisis risiko keuangan di masa depan, terutama di industri asuransi dan investasi.", kampus:"UI, ITB, IPB, UPH, BINUS, PRASMUL", sub:"Asuransi Jiwa, Dana Pensiun, Manajemen Risiko", potkarier:"Aktuaris, Analis Risiko, Konsultan Keuangan"},
+{name:"Matematika", tipe:"I", cocok:["I", "C", "R"], desc:"Mempelajari pola, struktur, dan logika angka untuk memecahkan masalah kompleks melalui pembuktian matematis, pemodelan, dan analisis statistik.", kampus:"UI, ITB, UGM, ITS, BINUS, UNPAR", sub:"Matematika Murni, Riset Operasi, Komputasi, Pemodelan Finansial", potkarier:"Analis Data, Research Analyst, Pengembang Algoritma, Akademisi"},
+{name:"Antropologi", tipe:"I", cocok:["I", "S", "A"], desc:"Menganalisis asal-usul, perkembangan budaya, dan perilaku sosial manusia dengan metode observasi partisipatif dan riset kualitatif yang mendalam.", kampus:"UI, UGM, UNPAD, UNAIR, UB", sub:"Antropologi Budaya, Antropologi Ragawi, Etnografi, Pembangunan Masyarakat", potkarier:"Peneliti Sosial, Konsultan Budaya, UX Researcher, Staff Community Development"},
+{name:"Ilmu Kelautan", tipe:"I", cocok:["I", "R", "S"], desc:"Berbeda dengan oseanografi, jurusan ini lebih fokus pada riset biologi laut, kimia air laut, dan konservasi ekosistem laut melalui penelitian laboratorium dan lapangan.", kampus:"IPB, UNPAD, UNDIP, UNHAS, UB", sub:"Biologi Laut, Bioteknologi Kelautan, Konservasi Perairan.", potkarier:"Peneliti Ekosistem Laut, Konsultan Lingkungan, Ahli Konservasi."},
+{name:"Geofisika", tipe:"I", cocok:["I", "R", "C"], desc:"Menggunakan prinsip fisika untuk mempelajari struktur bawah permukaan bumi, biasanya untuk mencari cadangan minyak, gas, atau memantau aktivitas gempa.", kampus:"UI, ITB, UGM, UPN Jogja, UNPAD", sub:"Seismologi, Geolistrik, Geofisika Perminyakan, Mitigasi Gempa.", potkarier:"Geophysicist, Peneliti Bencana, Analis Data Seismik, Well Logger."},
+{name:"Arkeologi", tipe:"I", cocok:["I", "S", "R"], desc:"Jurusan ini mempelajari sejarah manusia dan kebudayaan masa lalu melalui analisis benda-benda peninggalan (artefak) dan fosil. Kamu akan melakukan riset mendalam serta teknik penggalian lapangan yang sistematis.", kampus:"UI, UGM, UNHAS, UNUD", sub:"Arkeologi Prasejarah, Arkeologi Klasik, Epigrafi, Museologi", potkarier:"Peneliti Sejarah, Kurator Museum, Arkeolog Lapangan"},
+{name:"Bioteknologi", tipe:"I", cocok:["I", "R", "C"], desc:"Mempelajari pemanfaatan makhluk hidup (bakteri, virus, sel) untuk menciptakan produk baru melalui modifikasi genetika dan eksperimen laboratorium", kampus:"IPB, ITB, UGM, UPH, SGU, Atma Jaya", sub:"Bioteknologi Medis, Bioteknologi Pangan, Rekayasa Genetika", potkarier:"Peneliti Mikrobiologi, Bioinformatician, Quality Control"},
+{name:"Teknik Sipil", tipe:"R", cocok:["R", "I", "C"], desc:"Jurusan ini akan mempelajari cara merancang, membangun, dan merenovasi infrastruktur. Tidak cuma gedung, tapi juga jembatan, bendungan, dan jalan raya dengan memperhatikan kekuatan struktur dan efisiensi biaya.", kampus:"ITB, UGM, UNDIP, UNTAR, UNPAR", sub:"Struktur, Geoteknik, Manajemen Proyek Konstruksi, Teknik Lingkungan.", potkarier:"Site Engineer, kontraktor, surveyor, manajer konstruksi"},
+{name:"Agroteknologi", tipe:"R", cocok:["R", "I", "S"], desc:"Fokus pada teknologi budidaya tanaman dan pengelolaan lahan pertanian secara ilmiah untuk meningkatkan kualitas dan kuantitas hasil pangan", kampus:"IPB, UGM, UNPAD, UMN, UII", sub:"Agronomi, Ilmu Tanah, Proteksi Tanaman", potkarier:"Field Manager, Ahli Agronomi, Konsultan Pertanian"},
+{name:"Teknik Elektro", tipe:"R", cocok:["R", "I", "C"], desc:"Mempelajari sifat-sifat elektron dan aplikasinya dalam kehidupan, mulai dari sistem tenaga listrik, telekomunikasi, hingga perangkat elektronik mikro.", kampus:"ITB, UI, ITS, TELKOM, BINUS", sub:"Arus Kuat (Tenaga), Arus Lemah (Elektronika), Telekomunikasi, Kontrol", potkarier:"Electrical Engineer, System Specialist, Ahli Robotik"},
+{name:"Teknologi Hasil Pertanian", tipe:"R", cocok:["R", "I", "C"], desc:"Mempelajari teknik pengolahan bahan mentah hasil tani menjadi produk setengah jadi atau jadi dengan mesin industri, serta memperhatikan sifat fisik dan kimia bahan pangan.", kampus:"UGM, IPB, UB, UNS, UNPAD", sub:"Teknik Pengolahan, Mikrobiologi Industri, Bioproses, Manajemen Mutu", potkarier:"Production Manager, Teknisi Lab Pangan, Quality Control, Auditor Keamanan Pangan"},
+{name:"Teknik Pertambangan", tipe:"R", cocok:["R", "I", "E"], desc:"Mempelajari proses eksplorasi, penambangan, hingga pengolahan sumber daya mineral dan batu bara secara efisien, aman, dan berkelanjutan, termasuk penggunaan teknologi serta manajemen operasional di lapangan.", kampus:"ITB, UPNVY, UNHAS, Trisakti", sub:"Eksplorasi Tambang, Geoteknik Tambang, Teknologi Penambangan, Manajemen Tambang, Keselamatan dan Kesehatan Kerja (K3)", potkarier:"Mining engineer, drilling engineer, geotechnical engineer, mine planner, atau project manager"},
+{name:"Peternakan", tipe:"R", cocok:["R", "I", "C"], desc:"Mempelajari pengelolaan hewan ternak untuk menghasilkan produk seperti daging, susu, dan telur, dengan memperhatikan aspek nutrisi, kesehatan hewan, reproduksi, serta efisiensi produksi.", kampus:"IPB, UGM, UNDIP, UNPAD, UNHAS, UNUD", sub:"Nutrisi dan Pakan Ternak, Produksi Ternak, Reproduksi Ternak, Teknologi Hasil Peternakan, Manajemen Peternakan", potkarier:"Livestock specialist, farm manager, animal nutritionist, quality control produk ternak"},
+{name:"Oseanografi", tipe:"I", cocok:["I", "R", "C"], desc:"Mempelajari fenomena fisik laut, seperti arus, gelombang, dan interaksi laut-atmosfer yang membutuhkan banyak aktivitas fisik di laut lepas untuk pengambilan data.", kampus:"ITB, UNDIP", sub:"Oseanografi Fisika, Oseanografi Geologi, Energi Kelautan, Mitigasi Bencana Laut", potkarier:"Surveyor Kelautan, Peneliti Lingkungan Laut, Konsultan Offshore"},
+{name:"Teknik Mesin", tipe:"R", cocok:["R", "I", "C"], desc:"Jurusan ini mempelajari prinsip-prinsip fisika untuk analisis, desain, manufaktur, dan pemeliharaan sebuah sistem mekanik. Kamu bakal banyak berurusan dengan mesin, material, energi, dan bagaimana alat-alat fisik bekerja.", kampus:"ITB, UI, UGM, BINUS, Trisakti, TELKOM", sub:"Konversi Energi, Konstruksi dan Perancangan, Teknik Produksi, Ilmu Material.", potkarier:"Konversi Energi, Konstruksi dan Perancangan, Teknik Produksi, Ilmu Material."},
+{name:"Desain Komunikasi Visual (DKV)", tipe:"A", cocok:["A","E","S"], desc:"Mempelajari bagaimana menyampaikan pesan dari visual gambar, desain, media digital, agar lebih menarik, informatif, dan mudah dipahami.", kampus:"ITB, ISI Jogjakarta, UMN, Trisakti, UPH, BINUS, TELKOM, UNJ, UNS", sub:"Graphic Design, Branding dan Visual Identity, Fotografi dan Videografi", potkarier:"Graphic Designer, UI/UX Designer, Art Director, Brand Designer, Content Creator"},
+{name:"Film", tipe:"A", cocok:["A","E","S"], desc:"Bidang ilmu yang mempelajari bagaimana menciptakan bentuk-bentuk di dalam audio visual lengkap dengan berbagai prosesnya.", kampus:"ISI Jogjakarta, UMN, IKJ, BINUS, TELKOM", sub:"Penyutradaraan (Directing), Sinematografi, Penulisan Skenario (Screenwriting), Editing Film, Produksi Film", potkarier:"Film Director, Video Editor, Screenwriter, Cinematographer, Film Producer"},
+{name:"Desain Interior", tipe:"A", cocok:["A","R","C"], desc:"Bidang studi yang mempelajari perancangan ruang dalam (interior) bangunan untuk menciptakan fungsi optimal, kenyamanan, dan estetika tinggi.", kampus:"ITB, ISI Jogjakarta, Trisakti, UNTAR, UPH, BINUS, UNJ, UNS", sub:"Interior Residensial, Interior Komersial, Desain Furnitur, Lighting Design, Interior Berkelanjutan", potkarier:"Interior Designer, Space Planner, Furniture Designer, 3D Visualizer, Project Manager"},
+{name:"Seni Musik", tipe:"A", cocok:["A","I","S"], desc:"Program studi yang mempelajari teori, sejarah, komposisi, dan teknik praktis permainan instrumen atau vokal secara mendalam.", kampus:"ISI Jogjakarta, IKJ, ISI Solo, UPH", sub:"Performance (Instrumen/Vokal), Komposisi, Produksi Musik, Musikologi, Pendidikan Musik", potkarier:"Musician Performer, Music Producer, Composer Music, Music Teacher, Sound Engineer"},
+{name:"Seni Teater", tipe:"A", cocok:["A","S","E"], desc:"Bidang studi yang mempelajari seni pertunjukan secara mendalam, mencakup teknik akting (seni peran), penyutradaraan, penulisan naskah, tata artistik, dan manajemen produksi, baik untuk panggung maupun media digital.", kampus:"IKJ, ISI Jogjakarta, ISI Solo, UPI, ISBI Bandung", sub:"Akting, Penyutradaraan Teater, Dramaturgi (Penulisan Naskah), Tata Panggung (Scenography), Manajemen Produksi", potkarier:"Actor Performer, Theatre Director, Script Writer, Stage Manager, Drama Teacher"},
+{name:"Seni Tari", tipe:"A", cocok:["A","R","S"], desc:"Program studi yang mempelajari gerak tubuh ekspresif, berirama, dan bermakna, baik tradisional maupun modern.", kampus:"ISI Jogjakarta, ISI Solo, ISBI Bandung", sub:"Koreografi, Performance Tari, Pendidikan Tari, Etnokoreologi, Manajemen Pertunjukan", potkarier:"Professional Dancer, Choreographer Dance, Dance Instructor, Performance Artist, Creative Director"},
+{name:"Sastra Indonesia", tipe:"A", cocok:["A","I","S"], desc:"Program studi yang mempelajari bahasa, sastra, dan budaya Indonesia secara mendalam, mencakup kajian struktur bahasa (linguistik), analisis karya sastra (novel, puisi, drama), serta filologi.", kampus:"UI, UGM, UNPAD, UNY, UNJ, UNS, UNDIP, UNAIR", sub:"Linguistik, Kajian Sastra, Filologi, Penyuntingan (Editing), Penulisan Kreatif", potkarier:"Content Writer, Editor Publishing, Copywriter Creative, Researcher Language, Teacher Bahasa"},
+{name:"Sastra Inggris", tipe:"A", cocok:["A","I","S"], desc:"Bidang studi yang mempelajari bahasa Inggris secara mendalam, mencakup kesusastraan (prosa, puisi, drama, film), linguistik (ilmu bahasa), dan kebudayaan negara-negara berbahasa Inggris.", kampus:"UI, UGM, UNPAD, UNAIR, UNDIP, UNY, BINUS", sub:"Linguistik, Kajian Sastra, Penerjemahan (Translation Studies), Penulisan Kreatif, Kajian Budaya", potkarier:"Translator Language, Interpreter Professional, Content Writer, Editor English, Public Relations"},
+{name:"Sastra Cina", tipe:"A", cocok:["A","I","S"], desc:"Mempelajari bahasa, sastra, budaya, sejarah, dan filosofi Tiongkok secara mendalam, baik lisan maupun tulisan.", kampus:"UI, UGM, BINUS, UNAIR, UNESA, UM", sub:"Linguistik Mandarin, Penerjemahan, Kajian Budaya Tiongkok, Pengajaran Bahasa Mandarin", potkarier:"Translator Mandarin, Interpreter Mandarin, Business Liaison, Tour Guide, Teacher Mandarin"},
+{name:"Desain Produk", tipe:"A", cocok:["A","R","I"], desc:"Program studi yang mempelajari perancangan produk fisik maupun digital, menggabungkan kreativitas, fungsi, estetika, ergonomi, dan teknologi untuk kebutuhan pengguna.", kampus:"ITB, ITS, ISI Jogjakarta, Trisakti, UPH, BINUS", sub:"Desain Produk Industri, Desain Transportasi, Desain Furnitur, Ergonomi & Human-Centered Design, Desain Berkelanjutan", potkarier:"Product Designer, Industrial Designer, UX Designer, Prototype Developer, Design Consultant"},
+{name:"Seni Rupa Murni", tipe:"A", cocok:["A","I","S"], desc:"program studi yang mempelajari penciptaan karya seni rupa (lukis, patung, dan grafis) berdasarkan dorongan ekspresi diri, nurani, dan kreativitas subjektif, bukan untuk tujuan fungsional.", kampus:"ITB, ISI Jogjakarta, ISI Solo, IKJ, ISBI Bandung, UNS", sub:"Seni Lukis, Seni Patung, Seni Grafis (Printmaking), Seni Media Baru, Seni Instalasi", potkarier:"Visual Artist, Art Curator, Art Teacher, Illustrator Artist, Gallery Manager"},
+{name:"Animasi", tipe:"A", cocok:["A","R","I"], desc:"Program studi yang mempelajari teknik pembuatan gambar berurutan untuk menciptakan ilusi gerakan (motion), mencakup animasi 2D, 3D, modeling, rigging, hingga storyboarding.", kampus:"ISI Jogjakarta, IKJ, ITS, UMN, BINUS, TELKOM", sub:"Animasi 2D, Animasi 3D, Character Design, Visual Effects (VFX), Game Art / Game Animation", potkarier:"Animator 2D/3D, Storyboard Artist, Character Designer, Motion Designer, Game Artist"},
+{name:"Fotografi", tipe:"A", cocok:["A","I","S"], desc:"Program studi yang mempelajari teknik, seni, dan konsep penciptaan gambar diam menggunakan kamera, baik analog maupun digital, untuk tujuan komersial, jurnalistik, maupun ekspresi seni.", kampus:"ISI Jogjakarta, IKJ, ISBI Bandung", sub:"Fotografi Komersial, Fotografi Jurnalistik, Fotografi Fashion, Fotografi Fine Art, Fotografi Dokumenter", potkarier:"Photographer Professional, Photo Editor, Commercial Photographer, Photojournalist, Content Creator"},
+{name:"Manajemen", tipe:"E", cocok:["E","C","S"], desc:"Mempelajari cara mengelola organisasi, sumber daya dan strategi bisnis untuk mencapai tujuan perusahaan.", kampus:"PRASMUL, UI, UGM, BINUS", sub: "Manajemen Keuangan, Manajemen Operasi, Manajemen Sumber Daya Manusia, Kewirausahaan",potkarier:"Manager, HR manager, business analyst, atau project manager"},
+{name:"Ilmu Komunikasi", tipe:"E", cocok:["E","S","A"], desc:"Mempelajari cara menyampaikan pesan secara efektif kepada publik melalui media dan platform.", kampus:"UI, UNPAD, UGM, UPH, UNTAR", sub:"Hubungan Masyarakat, Periklanan, Jurnalistik, Film dan Produksi Media", potkarier:"public relations, content creator, jurnalis, penyiar, social media strategist, atau copywriter"},
+{name:"Ilmu Politik", tipe:"S", cocok:["S","E","I"], desc:"Mempelajari sistem pemerintah, kebijakan publik, hubungan antarlembaga negara, dan sistem politik yang dijalankan dalam masyarakat.", kampus:"UI, UGM, UNPAD, UNAIR", sub:"Politik dan Pemerintahan, Kebijakan Publik, Politik Ekonomi", potkarier:"Analis politik, diplomat, staf pemerintahan, aktivis, atau policy analyst"},
+{name:"Bisnis", tipe:"E", cocok:["E","C","S"], desc:"Mengelola seluruh aspek dalam sebuah organisasi bisnis secara efektif dan menguntungkan.", kampus:"PRASMUL, ITB, UI, BINUS, UPH, Ciputra", sub:"Human Resource Management, Digital Bisnis, Internasional Bisnis, Bisnis Finance and Investment", potkarier:"Business consultant, entrepreneur, operations manager, atau analis bisnis"},
+{name:"Entrepreneurship", tipe:"E", cocok:["E", "A", "C"], desc:"Mempelajari cara membangun, mengembangkan, dan mengelola bisnis berdasarakan ide, strategi, dan pengelolaan keuangan.", kampus:"PRASMUL, Ciputra, ITB, UPH", sub:"Starup Business, Social Entrepreneurship, Family Business", potkarier:"Entrepreneur, startup founder, business owner, atau business developer"},
+{name:"Producer", tipe:"E", cocok:["E", "A", "C"], desc:"Mempelajari cara merencanakan, mengelola, dan mengeksekusi produksi konten media seperti film, TV, podcast, dan iklan.", kampus:"UMN, TELKOM, ISI Jogjakarta", sub:"Film dan Sinema, Iklan dan Commercial Production, TV dan Broadcasting Production", potkarier:"Film producer, TV producer, content producer, atau creative director"},
+{name:"Marketing", tipe:"E", cocok:["E", "A", "S"], desc:"Mempelajari cara membangun identitas dan citra sebuah produk atau perusahaan agar dikenal, dipercaya, dan menarik untuk konsumen.", kampus:"PRASMUL, LSPR, UI, UGM", sub:"Digital Branding, Visual Branding, Personal Branding", potkarier:"Marketing specialist, digital marketer, brand manager, social media strategist, content creator, advertiser, sales manager, hingga market researcher"},
+{name:"Bisnis Digital", tipe:"E", cocok:["E", "A", "I"], desc:"Mempelajari cara membangun dan mengelola bisnis berbasis teknologi digital, termasuk strategi pemasaran online, pengembangan produk digital, serta analisis data untuk pertumbuhan bisnis.", kampus:"UNPAD, UNJ, TELKOM, ITS, UGM, UI, PRASMUL, BINUS, UBM", sub:"Digital Marketing, E-Commerce, Startup & Innovation, Business Analytics, Product Management", potkarier:"Digital marketer, e-commerce specialist, product manager, business analyst, growth strategist, atau startup founder"},
+{name:"Business Development", tipe:"E", cocok:["E", "S", "C"], desc:"Mempelajari cara mengembangkan bisnis melalui pencarian peluang baru, membangun relasi strategis, negosiasi, serta ekspansi pasar untuk meningkatkan pertumbuhan perusahaan.", kampus:"UI, UGM, PRASMUL, BINUS, TELKOM", sub:"Sales Strategy, Business Strategy, Partnership Management, Negotiation, Customer Relationship Management", potkarier:"Business development executive, account manager, sales manager, partnership manager, atau growth specialist"},
+{name:"Event Management", tipe:"E", cocok:["E", "S", "A"], desc:"Mempelajari cara merencanakan, mengorganisasi, dan mengeksekusi sebuah acara seperti konser, seminar, atau festival, termasuk koordinasi tim, negosiasi vendor, dan pengelolaan anggaran.", kampus:"PRASMUL", sub:"Event Planning, Event Marketing, Sponsorship & Partnership, Creative Event Design, Event Production", potkarier:"Event organizer, event manager, wedding planner, atau project manager"},
+{name:"Bisnis Internasional", tipe:"E", cocok:["E", "S", "C"], desc:"Mempelajari strategi pengelolaan bisnis dalam skala global, termasuk ekspansi pasar internasional, negosiasi lintas budaya, serta kerja sama bisnis antarnegara.", kampus:"ITB, UI, UGM, UBAYA", sub:"International Business Strategy, Global Marketing, Cross-Cultural Management, Export-Import Management, International Trade", potkarier:"International business manager, export-import specialist, business consultant, global marketing manager, atau business development"},
+{name:"Akuntansi", tipe:"C", cocok:["C", "I", "E"], desc:"Mempelajari proses pencatatan, pengelolaan, dan pelaporan keuangan secara sistematis serta sesuai dengan standar akuntansi yang berlaku.", kampus:"UI, UGM, UNAIR, UNDIP, UNPAD, UB, Trisakti, UPH", sub:"Auditing, Perpajakan, Akuntansi Keuangan, Akuntansi Manajemen", potkarier:"Akuntan, auditor, tax consultant, atau financial analyst"},
+{name:"Administrasi", tipe:"C", cocok:["C", "S", "E"], desc:"Mempelajari pengelolaan dokumen, sistem kerja, serta koordinasi operasional organisasi secara terstruktur dan efisien.", kampus:"UI, UGM, UB, UNDIP, UNPAD, USU, TELKOM, UNPAR", sub:"Office Administration, Records Management, HR Administration, Public Administration", potkarier:"Admin officer, sekretaris, HR admin, atau office manager"},
+{name:"Perbankan", tipe:"C", cocok:["C", "I", "E"], desc:"Mempelajari sistem operasional bank, layanan keuangan, serta pengelolaan risiko dalam industri perbankan.", kampus:"UI, UNDIP, Trisakti, PRASMUL, UNAIR, BINUS", sub:"Perbankan Syariah, Kredit & Pembiayaan, Manajemen Risiko, Treasury", potkarier:"Teller, credit analyst, risk analyst, atau relationship officer"},
+{name:"Perpajakan", tipe:"C", cocok:["C", "I", "E"], desc:"Mempelajari peraturan perpajakan, perhitungan pajak, serta pelaporan pajak sesuai dengan ketentuan yang berlaku.", kampus:"UI, UB, UNDIP, UNAIR, Trisakti", sub:"Tax Planning, Tax Compliance, Tax Audit, International Tax", potkarier:"Tax consultant, tax officer, atau auditor pajak"},
+{name:"Sekretari", tipe:"C", cocok:["C", "S", "E"], desc:"Mempelajari administrasi perkantoran serta dukungan operasional bagi pimpinan dalam menjalankan aktivitas organisasi.", kampus:"", sub:"Executive Secretary, Office Management, Business Communication", potkarier:"Executive secretary, administrative assistant, atau office coordinator"},
+{name:"Keuangan", tipe:"C", cocok:["C", "I", "E"], desc:"Mempelajari pengelolaan keuangan, perencanaan investasi, serta analisis risiko untuk mendukung pengambilan keputusan finansial yang tepat.", kampus:"UI, UGM, UNAIR, UNPAD, UNDIP, UNUD, UB, Trisakti, BINUS, UPH", sub:"Financial Planning, Investment, Risk Management, Corporate Finance", potkarier:"Financial analyst, investment analyst, finance staff, atau risk analyst"},
+{name:"Manajemen Administrasi", tipe:"C", cocok:["C", "S", "E"], desc:"Mempelajari pengelolaan sistem administrasi serta koordinasi operasional organisasi agar berjalan secara efisien dan terstruktur.", kampus:"UI, UGM, UNDIP, UNPAD, UB, TELKOM, ITB, BINUS, Trisakti, Atma Jaya", sub:"Office Systems, Business Administration, Workflow Management", potkarier:"Office administrator, operations staff, atau administrative supervisor"},
+{name:"Manajemen Logistik", tipe:"C", cocok:["C", "E", "I"], desc:"Mempelajari pengelolaan distribusi barang, rantai pasok, serta sistem logistik untuk memastikan proses pengiriman berjalan efektif dan efisien. Jurusan ini juga melibatkan perencanaan, pengendalian, dan analisis alur distribusi.", kampus:"ULBI, TELKOM, ITS, UPI", sub:"Inventory Management, Procurement, Supply Chain Management, Logistics System", potkarier:"Supply chain analyst, logistics coordinator, inventory planner, atau operations manager"},
+];
+
+// DATA KARIER
+let karierData = [
+  {name:"Psikolog", tipe:"S", cocok:["S","I","A"], desc:"Membantu kesehatan mental.", gaji:"Rp5–15jt"},
+  {name:"Dokter", tipe:"I", cocok:["I","S","R"], desc:"Merawat pasien.", gaji:"Rp8–30jt"},
+  {name:"Programmer", tipe:"I", cocok:["I","R","C"], desc:"Membuat software.", gaji:"Rp6–20jt"},
+  {name:"Engineer", tipe:"R", cocok:["R","I","C"], desc:"Membangun sistem.", gaji:"Rp6–18jt"},
+  {name:"Desainer", tipe:"A", cocok:["A","S","I"], desc:"Membuat visual.", gaji:"Rp4–15jt"},
+  {name:"Entrepreneur", tipe:"E", cocok:["E","C","S"], desc:"Bisnis sendiri.", gaji:"tidak tetap"},
+  {name:"Akuntan", tipe:"C", cocok:["C","R","I"], desc:"Mengelola keuangan.", gaji:"Rp5–15jt"}
+];
+
+// QUESTIONS
+let questions = [
+
+["R","Saya menikmati bekerja dengan alat atau mesin"],
+["R","Saya suka aktivitas fisik atau lapangan"],
+["R","Saya tertarik pada pekerjaan teknis"],
+["R","Saya suka memperbaiki sesuatu"],
+["R","Saya nyaman bekerja di luar ruangan"],
+["R","Saya suka pekerjaan yang praktis"],
+
+["I","Saya suka memecahkan masalah kompleks"],
+["I","Saya menikmati penelitian atau eksperimen"],
+["I","Saya suka menganalisis data"],
+["I","Saya tertarik pada sains"],
+["I","Saya suka berpikir kritis"],
+["I","Saya suka mencari tahu bagaimana sesuatu bekerja"],
+
+["A","Saya suka mengekspresikan diri secara kreatif"],
+["A","Saya menikmati seni atau desain"],
+["A","Saya punya imajinasi tinggi"],
+["A","Saya tidak suka aturan yang terlalu kaku"],
+["A","Saya suka menciptakan sesuatu"],
+["A","Saya tertarik pada musik, tulisan, atau visual"],
+
+["S","Saya suka membantu orang lain"],
+["S","Saya nyaman berinteraksi sosial"],
+["S","Saya ingin pekerjaan yang berdampak"],
+["S","Saya suka bekerja dalam tim"],
+["S","Saya mudah memahami perasaan orang lain"],
+["S","Saya suka mengajar atau membimbing"],
+
+["E","Saya suka memimpin"],
+["E","Saya tertarik pada bisnis"],
+["E","Saya percaya diri mempengaruhi orang lain"],
+["E","Saya suka mengambil keputusan"],
+["E","Saya tertarik pada kewirausahaan"],
+["E","Saya suka berbicara di depan umum"],
+
+["C","Saya suka pekerjaan yang terstruktur"],
+["C","Saya teliti"],
+["C","Saya nyaman dengan data dan angka"],
+["C","Saya suka mengikuti prosedur"],
+["C","Saya rapi dan terorganisir"],
+["C","Saya suka pekerjaan administratif"],
+
+// VALUES
+["S","Saya ingin membantu banyak orang dalam hidup saya"],
+["E","Kesuksesan dan pencapaian sangat penting bagi saya"],
+["A","Kebebasan berekspresi penting bagi saya"],
+["C","Stabilitas dan keamanan penting bagi saya"],
+["I","Pengetahuan dan pembelajaran penting bagi saya"],
+["R","Saya ingin bekerja secara langsung (hands-on)"],
+
+// ACTIVITIES
+["A","Saya sering melakukan kegiatan kreatif"],
+["S","Saya sering membantu atau mendengarkan orang"],
+["I","Saya suka membaca atau belajar hal baru"],
+["R","Saya suka aktivitas fisik atau praktek"],
+["E","Saya suka mengorganisir kegiatan"],
+["C","Saya suka merapikan atau mengatur sesuatu"]
+
+];
+
+// DATA TIPE
+let tipeData = {
+R: {
+trait: "praktis dan suka aktivitas nyata",
+style: "lebih nyaman belajar dengan melakukan langsung",
+value: "pekerjaan yang konkret dan terlihat hasilnya"
+},
+I: {
+trait: "analitis dan suka memahami sesuatu secara mendalam",
+style: "menikmati proses berpikir dan memecahkan masalah",
+value: "pengetahuan dan logika"
+},
+A: {
+trait: "kreatif dan ekspresif",
+style: "suka kebebasan dalam berpikir dan berekspresi",
+value: "keunikan dan imajinasi"
+},
+S: {
+trait: "empatik dan peduli terhadap orang lain",
+style: "nyaman berinteraksi dan membantu orang",
+value: "hubungan dan dampak sosial"
+},
+E: {
+trait: "percaya diri dan memiliki jiwa kepemimpinan",
+style: "suka mempengaruhi dan mengambil keputusan",
+value: "pencapaian dan pengaruh"
+},
+C: {
+trait: "terstruktur dan teliti",
+style: "nyaman dengan sistem dan keteraturan",
+value: "stabilitas dan kejelasan"
+}
+};
+
+// ==================== RENDER ====================
+
+// RENDER QUESTIONS
+let qHTML="";
+questions.forEach((q,i)=>{
+qHTML+=`
+<div class="card">
+<p>${q[1]}</p>
+<select id="q${i}">
+<option value="" disabled selected>Pilih</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+</select>
+</div>`;
+});
+document.getElementById("questions").innerHTML=qHTML;
+
+// ==================== NAVIGATION ====================
+
+function show(page){
+["home","test","tipe","jurusan","karier","explore","profile"].forEach(p=>{
+document.getElementById(p).classList.add("hidden");
+});
+document.getElementById(page).classList.remove("hidden");
+
+if(page==="tipe") loadTipeDetail();
+if(page==="jurusan") renderJurusan();
+if(page==="karier") renderKarier();
+if(page==="profile") loadProfile();
+}
+
+function toggleMenu(){
+  document.getElementById("navMenu").classList.toggle("show");
+}
+
+// ==================== CALCULATE ====================
+
+function calculate(){
+
+let score={R:0,I:0,A:0,S:0,E:0,C:0};
+
+// VALIDATION
+for(let i=0; i<questions.length; i++){
+let val = document.getElementById("q"+i).value;
+if(!val){
+alert("Isi semua pertanyaan dulu ya!");
+return;
+}
+}
+
+// CALCULATE SCORE
+questions.forEach((q,i)=>{
+score[q[0]] += parseInt(document.getElementById("q"+i).value);
+});
+
+// SORT & GET TOP 3
+let sorted=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+let top3 = sorted.slice(0,3).map(x=>x[0]);
+let code = top3.join("-");
+
+// SAVE
+localStorage.setItem("riasec", code);
+
+// GET TYPE DATA
+let t1 = tipeData[top3[0]];
+let t2 = tipeData[top3[1]];
+let t3 = tipeData[top3[2]];
+
+// GENERATE DESCRIPTION
+let comboText = `
+Kamu adalah pribadi yang ${t1.trait}, namun juga ${t2.trait}, dan memiliki sisi ${t3.trait}.
+
+Dalam cara berpikir, kamu cenderung ${t1.style}, didukung oleh kecenderungan untuk ${t2.style}, serta ${t3.style}.
+
+Kamu kemungkinan akan berkembang di lingkungan yang memberikan ${t1.value}, sekaligus ${t2.value}, dan juga ${t3.value}.
+`;
+
+// SHOW RESULT
+document.getElementById("hasil").innerHTML=`
+<h3>Kode kamu: ${code}</h3>
+
+<p>${comboText}</p>
+
+<p style="opacity:0.8;">
+Kamu tidak harus langsung tahu masa depanmu. Tapi sekarang kamu sudah selangkah lebih dekat 🌱
+</p>
+
+<p><b>Tipe dominan kamu:</b> ${top3[0]}</p>
+
+<button class="main" onclick="show('tipe')">
+Lihat Penjelasan Lengkap
+</button>
+`;
+}
+
+// ==================== TIPE DETAIL ====================
+
+function loadTipeDetail(){
+
+let code = localStorage.getItem("riasec") || "";
+
+let intro = `
+<div class="card">
+<h3>Apa itu RIASEC?</h3>
+
+<p style="text-align: justify;">
+RIASEC merupakan model tipologi kepribadian dan minat karier yang dikembangkan oleh <b>John L. Holland</b>.
+Model ini menjelaskan bahwa individu cenderung merasa lebih nyaman, termotivasi, dan berfungsi secara optimal 
+ketika mereka berada dalam lingkungan yang sesuai dengan karakteristik kepribadian dan minatnya. 
+Prinsip utama dari teori ini dikenal sebagai person–environment fit, yaitu kesesuaian antara individu dan lingkungan.
+</p>
+
+<p style="text-align: justify;">
+Holland mengelompokkan minat dan kepribadian individu ke dalam enam tipe utama, yaitu
+Realistic, Investigative, Artistic, Social, Enterprising, dan Conventional (RIASEC).
+Setiap individu umumnya tidak hanya memiliki satu tipe, melainkan kombinasi beberapa tipe dengan
+tiga tipe dominan yang sering disebut sebagai <i>Holland Code</i>.
+</p>
+
+<p style="text-align: justify;">
+Selain itu, model RIASEC juga disusun dalam bentuk struktur heksagonal.
+Tipe-tipe yang berdekatan dalam struktur tersebut memiliki kemiripan karakteristik, sedangkan tipe yang berlawanan menunjukkan perbedaan yang lebih besar.
+Hal ini membantu dalam memahami hubungan antar minat dan kemungkinan kombinasi yang muncul pada individu.
+</p>
+
+</div>
+`;
+
+let detail = {
+
+R: {
+title: "Realistic",
+desc: "Tipe Realistic ditandai dengan preferensi terhadap aktivitas yang bersifat praktis, konkret, dan berorientasi pada tindakan langsung. Individu dengan tipe ini cenderung lebih nyaman berinteraksi dengan objek, alat, atau lingkungan fisik dibandingkan dengan interaksi sosial yang intens. Mereka umumnya memiliki keterampilan mekanis yang baik, menyukai kegiatan yang membutuhkan koordinasi motorik, serta lebih menyukai penyelesaian masalah yang bersifat langsung dan aplikatif daripada abstrak. Karakteristik lain yang menonjol adalah kecenderungan untuk bekerja secara mandiri, fokus pada hasil nyata, serta kurang tertarik pada aktivitas yang menuntut ekspresi emosional atau komunikasi interpersonal yang kompleks.",
+strength: "Praktis, hands-on, suka memperbaiki atau membangun sesuatu.",
+weakness: "Kurang menikmati pekerjaan yang terlalu abstrak atau teoritis.",
+env: "Lingkungan lapangan, teknik, konstruksi, atau pekerjaan teknis."
+},
+
+I: {
+title: "Investigative",
+desc: "Tipe Investigative ditandai dengan ketertarikan pada aktivitas yang melibatkan pemikiran analitis, eksplorasi intelektual, dan pemecahan masalah secara sistematis. Individu dengan tipe ini memiliki rasa ingin tahu yang tinggi serta kecenderungan untuk memahami fenomena secara mendalam melalui observasi, analisis, dan penalaran logis. Mereka cenderung menikmati proses berpikir abstrak, bekerja dengan konsep atau teori, serta lebih menyukai aktivitas yang menantang secara intelektual dibandingkan aktivitas yang bersifat rutin. Selain itu, individu Investigative biasanya lebih nyaman bekerja secara mandiri dan menunjukkan ketertarikan yang lebih rendah terhadap aktivitas yang menekankan interaksi sosial intens atau persuasi.",
+strength: "Analitis, kritis, suka riset dan memecahkan masalah.",
+weakness: "Kurang suka interaksi sosial yang terlalu intens.",
+env: "Penelitian, sains, teknologi, atau akademik."
+},
+
+A: {
+title: "Artistic",
+desc: "Tipe Artistic ditandai dengan kecenderungan untuk mengekspresikan diri secara kreatif, imajinatif, dan tidak konvensional. Individu dengan tipe ini umumnya memiliki sensitivitas terhadap aspek estetika serta kebutuhan untuk menyalurkan ide, emosi, atau pengalaman melalui berbagai bentuk ekspresi. Mereka cenderung tidak menyukai struktur yang kaku dan lebih memilih kebebasan dalam berpikir maupun bertindak. Selain itu, individu Artistic sering menunjukkan fleksibilitas tinggi dalam melihat berbagai kemungkinan, memiliki cara pandang yang orisinal, serta lebih tertarik pada aktivitas yang memungkinkan eksplorasi ide dibandingkan aktivitas yang bersifat sistematis dan terstruktur.",
+strength: "Kreatif, imajinatif, ekspresif.",
+weakness: "Kurang nyaman dengan aturan yang kaku atau struktur yang terlalu ketat.",
+env: "Seni, desain, media, penulisan, atau bidang kreatif."
+},
+
+S: {
+title: "Social",
+desc: "Tipe Social ditandai dengan orientasi pada interaksi interpersonal serta keinginan untuk membantu, membimbing, atau mendukung orang lain. Individu dengan tipe ini umumnya memiliki empati yang tinggi, kemampuan komunikasi yang baik, serta sensitivitas terhadap kebutuhan dan perasaan orang lain. Mereka cenderung menikmati aktivitas yang melibatkan kerja sama, pertukaran ide, serta hubungan sosial yang bermakna. Selain itu, individu Social lebih tertarik pada proses relasional dibandingkan hasil yang bersifat material, serta menunjukkan preferensi terhadap aktivitas yang memberikan kontribusi langsung terhadap kesejahteraan orang lain.",
+strength: "Empati, komunikatif, suka bekerja dalam tim.",
+weakness: "Bisa terlalu mengutamakan orang lain dibanding diri sendiri.",
+env: "Pendidikan, kesehatan, konseling, atau pekerjaan sosial."
+},
+
+E: {
+title: "Enterprising",
+desc: "Tipe Enterprising ditandai dengan kecenderungan untuk memengaruhi, memimpin, dan mengarahkan orang lain dalam mencapai tujuan tertentu. Individu dengan tipe ini umumnya memiliki kepercayaan diri yang tinggi, kemampuan komunikasi persuasif, serta orientasi yang kuat terhadap pencapaian dan hasil. Mereka cenderung menikmati situasi yang dinamis dan kompetitif, serta tertarik pada aktivitas yang melibatkan pengambilan keputusan, negosiasi, dan inisiatif. Selain itu, individu Enterprising sering menunjukkan kecenderungan untuk mengambil risiko, memiliki energi yang tinggi dalam berinteraksi sosial, serta berorientasi pada keberhasilan yang dapat diukur secara konkret.",
+strength: "Leadership, percaya diri, persuasive.",
+weakness: "Kadang terlalu dominan atau fokus pada hasil.",
+env: "Bisnis, manajemen, organisasi, atau entrepreneurship."
+},
+
+C: {
+title: "Conventional",
+desc: "Tipe Conventional ditandai dengan preferensi terhadap aktivitas yang terstruktur, sistematis, dan berorientasi pada keteraturan. Individu dengan tipe ini umumnya memiliki ketelitian yang tinggi, kemampuan organisasi yang baik, serta kenyamanan dalam bekerja dengan prosedur yang jelas dan terstandar. Mereka cenderung menyukai aktivitas yang melibatkan pengelolaan data, detail, dan informasi secara teratur, serta menunjukkan konsistensi dalam mengikuti aturan atau instruksi. Selain itu, individu Conventional biasanya lebih menyukai lingkungan yang stabil dan terprediksi, serta kurang tertarik pada situasi yang ambigu, tidak terstruktur, atau menuntut improvisasi tinggi.",
+strength: "Teliti, rapi, terorganisir.",
+weakness: "Kurang nyaman dengan perubahan atau situasi yang tidak pasti.",
+env: "Administrasi, keuangan, data, atau pekerjaan terstruktur."
+}
+
+};
+
+let html = intro;
+
+html += `
+<div class="card" style="text-align:center;">
+<h2 style="transform:translateX(-8px);">✨ Holland Code-Mu</h2>
+<p style="font-size:28px; font-weight:700; letter-spacing:3px; transform:translateX(-8px);">
+${code}
+</p>
+<p style="opacity:0.7;">
+Ini adalah kombinasi 3 tipe kepribadian dominanmu
+</p>
+</div>
+`;
+
+if(!code){
+html += `
+<div class="card">
+<p>Kamu belum mengerjakan assessment.</p>
+</div>
+`;
+document.getElementById("tipeDetail").innerHTML = html;
+return;
+}
+
+code.split("-").forEach((c, index)=>{
+
+let d = detail[c];
+
+html += `
+<div class="card">
+
+<h3>${index+1}. ${c} - ${d.title}</h3>
+
+<p style="text-align: justify;">
+<b>Deskripsi:</b> ${d.desc}
+</p>
+<p><b>Kekuatan:</b> ${d.strength}</p>
+<p><b>Kekurangan:</b> ${d.weakness}</p>
+<p><b>Lingkungan yang cocok:</b> ${d.env}</p>
+
+</div>
+`;
+});
+
+let userCode = code.split("-");
+
+let topJurusan = jurusanData
+.map(j=>{
+  let score = calculateRIASECScore(userCode, j.cocok);
+  return {...j, score};
+})
+.sort((a,b)=>b.score - a.score)
+.slice(0,3);
+
+let jurusanHTML = topJurusan.map(j=>`
+<li>${j.name} <span style="opacity:0.7;">(${j.cocok.join('-')})</span></li>
+`).join("");
+
+html += `
+<div class="card">
+<h3>🎓 Rekomendasi Jurusan Terbaik</h3>
+<ul>
+${jurusanHTML}
+</ul>
+</div>
+`;
+
+let topKarier = karierData
+.map(k => {
+  let score = calculateRIASECScore(userCode, k.cocok);
+  return {...k, score};
+})
+.sort((a,b)=>b.score - a.score)
+.slice(0,3);
+
+let karierHTML = topKarier.map(k=>`
+<li>${k.name} <span style="opacity:0.7;">(${k.cocok.join('-')})</span></li>
+`).join("");
+
+html += `
+<div class="card">
+<h3>💼 Rekomendasi Karier</h3>
+<ul>
+${karierHTML}
+</ul>
+</div>
+`;
+
+document.getElementById("tipeDetail").innerHTML = html;
+
+}
+
+// ==================== JURUSAN ====================
+
+function renderJurusan(){
+  let search=document.getElementById("searchJurusan").value.toLowerCase();
+  let filter=document.getElementById("filterJurusan").value;
+  let my=localStorage.getItem("riasec")||"";
+  let userCode = my.split("-"); // TAMBAH INI
+
+  let html="";
+  let list = [...jurusanData];
+
+  list = list.filter(j=>{
+    let matchSearch = j.name.toLowerCase().includes(search);
+    let matchFilter = true;
+
+    if(filter==="my") matchFilter = true;
+    else if(filter!=="all") matchFilter = j.tipe === filter;
+
+    return matchSearch && matchFilter;
+  });
+
+  // SELALU HITUNG SCORE untuk semua jurusan
+  list = list.map(j=>{
+    let score = calculateRIASECScore(userCode, j.cocok);
+    return {...j, score};
+  }).sort((a,b)=>b.score - a.score); // SORT BY SCORE DESC
+
+  list.forEach(j=>{
+    html+=`
+    <div class="card">
+    <h3>${j.name}</h3>
+    <p><b>Tipe RIASEC:</b> ${j.cocok.join('-')}</p>
+    <p><b>Deskripsi:</b> ${j.desc}</p>
+    <p><b>Kampus:</b> ${j.kampus}</p>
+    <p><b>Sub-Major:</b> ${j.sub || ""}</p>
+    <p><b>Potensi Karier:</b> ${j.potkarier || ""}</p>
+    
+    <!-- TAMPILKAN SCORE DISINI -->
+    <div style="margin-top:15px; padding:12px; background:rgba(76,175,80,0.15); border-left:4px solid #4CAF50; border-radius:6px;">
+      <p style="margin:0;"><b>Match Score:</b> <span style="color:#4CAF50; font-size:1.2em; font-weight:700;">${j.score}</span><span style="opacity:0.7;">/1000</span></p>
+    </div>
+    
+    </div>`;
+  });
+
+  document.getElementById("jurusanList").innerHTML=html;
+}
+
+// ==================== KARIER ====================
+
+function renderKarier(){
+let search=document.getElementById("searchKarier").value.toLowerCase();
+let filter=document.getElementById("filterKarier").value;
+let my=localStorage.getItem("riasec")||"";
+
+let html="";
+let top3 = my.split("-");
+
+let filtered = karierData
+.map(k=>{
+  let score = calculateRIASECScore(top3, k.cocok);
+  return {...k, score};
+})
+.filter(k=>{
+
+let matchSearch = k.name.toLowerCase().includes(search);
+let matchFilter = true;
+
+if(filter==="my"){
+matchFilter = k.score > 0;
+}
+else if(filter!=="all"){
+matchFilter = k.tipe === filter;
+}
+
+return matchSearch && matchFilter;
+
+})
+.sort((a,b)=>b.score - a.score);
+
+filtered.forEach(k=>{
+html+=`
+<div class="card">
+<h3>${k.name}</h3>
+<p><b>Tipe RIASEC:</b> ${k.cocok.join('-')}</p>
+<p>${k.desc}</p>
+<p><b>Gaji:</b> ${k.gaji}</p>
+${filter === "my" ? `<p style="opacity:0.7; font-size:0.9em;"><b>Match Score:</b> ${k.score}/1000</p>` : ''}
+</div>`;
+});
+
+document.getElementById("karierList").innerHTML=html;
+}
+
+// ==================== PROFILE ====================
+
+function loadProfile(){
+let riasec = localStorage.getItem("riasec") || "Belum mengerjakan assessment";
+document.getElementById("riasecProfile").innerText = riasec;
+
+let mbti = localStorage.getItem("mbti") || "";
+document.getElementById("mbtiSelect").value = mbti;
+document.getElementById("mbtiResult").innerText = mbti ? "Tipe kamu: " + mbti : "";
+
+let vision = JSON.parse(localStorage.getItem("vision") || "{}");
+document.getElementById("vision1").value = vision.v1 || "";
+document.getElementById("vision2").value = vision.v2 || "";
+document.getElementById("vision3").value = vision.v3 || "";
+document.getElementById("vision4").value = vision.v4 || "";
+
+let plan = JSON.parse(localStorage.getItem("plan") || "{}");
+document.getElementById("plan1").value = plan.p1 || "";
+document.getElementById("plan2").value = plan.p2 || "";
+document.getElementById("plan3").value = plan.p3 || "";
+document.getElementById("plan4").value = plan.p4 || "";
+
+let refleksi = JSON.parse(localStorage.getItem("refleksi") || "{}");
+document.getElementById("ref1").value = refleksi.r1 || "";
+document.getElementById("ref2").value = refleksi.r2 || "";
+document.getElementById("ref3").value = refleksi.r3 || "";
+document.getElementById("ref4").value = refleksi.r4 || "";
+document.getElementById("ref5").value = refleksi.r5 || "";
+}
+
+// ==================== SAVE FUNCTIONS ====================
+
+function saveMBTI(){
+let mbti = document.getElementById("mbtiSelect").value;
+if(!mbti) return alert("Pilih MBTI dulu ya!");
+localStorage.setItem("mbti", mbti);
+document.getElementById("mbtiResult").innerText = "Tipe kamu: " + mbti;
+}
+
+function saveVision(){
+let data = {
+v1: document.getElementById("vision1").value,
+v2: document.getElementById("vision2").value,
+v3: document.getElementById("vision3").value,
+v4: document.getElementById("vision4").value
+};
+localStorage.setItem("vision", JSON.stringify(data));
+alert("Vision tersimpan!");
+}
+
+function savePlan(){
+let data = {
+p1: document.getElementById("plan1").value,
+p2: document.getElementById("plan2").value,
+p3: document.getElementById("plan3").value,
+p4: document.getElementById("plan4").value
+};
+localStorage.setItem("plan", JSON.stringify(data));
+alert("Plan tersimpan!");
+}
+
+function saveRefleksi(){
+let data = {
+r1: document.getElementById("ref1").value,
+r2: document.getElementById("ref2").value,
+r3: document.getElementById("ref3").value,
+r4: document.getElementById("ref4").value,
+r5: document.getElementById("ref5").value
+};
+localStorage.setItem("refleksi", JSON.stringify(data));
+alert("Refleksi tersimpan!");
+}
+
+// ==================== PDF EXPORT ====================
+
+function exportToPDF(){
+  // Collect all data
+  let riasec = localStorage.getItem("riasec") || "Belum ada";
+  let mbti = localStorage.getItem("mbti") || "Belum dipilih";
+  let vision = JSON.parse(localStorage.getItem("vision") || "{}");
+  let plan = JSON.parse(localStorage.getItem("plan") || "{}");
+  let refleksi = JSON.parse(localStorage.getItem("refleksi") || "{}");
+  
+  // Create beautiful HTML
+  let html = `
+  <!DOCTYPE html>
+  <html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FYP Result</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0b1e3d, #1b3a6b, #2a4f8f);
+        padding: 20px;
+        line-height: 1.6;
+      }
+      
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      }
+      
+      .header {
+        text-align: center;
+        border-bottom: 3px solid #0b1e3d;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+      }
+      
+      .header h1 {
+        color: #0b1e3d;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+      
+      .header p {
+        color: #666;
+        font-size: 1.1em;
+      }
+      
+      .section {
+        margin-bottom: 30px;
+      }
+      
+      .section h2 {
+        color: #0b1e3d;
+        font-size: 1.5em;
+        border-left: 5px solid #0b1e3d;
+        padding-left: 15px;
+        margin-bottom: 15px;
+      }
+      
+      .content {
+        background: #f9f9f9;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #4CAF50;
+      }
+      
+      .item {
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e0e0e0;
+      }
+      
+      .item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+      
+      .label {
+        font-weight: bold;
+        color: #0b1e3d;
+        display: inline-block;
+        min-width: 150px;
+      }
+      
+      .value {
+        color: #333;
+        margin-left: 10px;
+      }
+      
+      .code {
+        font-size: 2em;
+        font-weight: bold;
+        color: #0b1e3d;
+        text-align: center;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(11,30,61,0.1), rgba(76,175,80,0.1));
+        border-radius: 10px;
+        margin: 15px 0;
+      }
+      
+      .empty {
+        color: #999;
+        font-style: italic;
+      }
+      
+      .footer {
+        text-align: center;
+        border-top: 2px solid #e0e0e0;
+        padding-top: 20px;
+        margin-top: 30px;
+        color: #999;
+        font-size: 0.9em;
+      }
+      
+      @media print {
+        body {
+          background: white;
+          padding: 0;
+        }
+        .container {
+          box-shadow: none;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🌱 FYP - FIND YOUR PURPOSE</h1>
+        <p>Personal Career Assessment Report</p>
+      </div>
+      
+      <!-- RIASEC SECTION -->
+      <div class="section">
+        <h2>📊 RIASEC Result</h2>
+        <div class="content">
+          <div class="code">${riasec}</div>
+          <p style="text-align: center; color: #666; font-size: 0.9em;">
+            Ini adalah kombinasi 3 tipe kepribadian dominanmu berdasarkan Holland Code
+          </p>
+        </div>
+      </div>
+      
+      <!-- MBTI SECTION -->
+      <div class="section">
+        <h2>✨ MBTI Type</h2>
+        <div class="content">
+          <div class="item">
+            <span class="label">Tipe MBTI:</span>
+            <span class="value">${mbti ? '<strong>' + mbti + '</strong>' : '<span class="empty">Belum dipilih</span>'}</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- VISION SECTION -->
+      <div class="section">
+        <h2>🌸 Vision Board</h2>
+        <div class="content">
+          ${vision.v1 ? `<div class="item"><span class="label">10 tahun lagi:</span><span class="value">${vision.v1}</span></div>` : ''}
+          ${vision.v2 ? `<div class="item"><span class="label">Goals utama:</span><span class="value">${vision.v2}</span></div>` : ''}
+          ${vision.v3 ? `<div class="item"><span class="label">Kebahagiaan:</span><span class="value">${vision.v3}</span></div>` : ''}
+          ${vision.v4 ? `<div class="item"><span class="label">Nilai hidup:</span><span class="value">${vision.v4}</span></div>` : ''}
+          ${!vision.v1 && !vision.v2 && !vision.v3 && !vision.v4 ? '<p class="empty">Belum ada data</p>' : ''}
+        </div>
+      </div>
+      
+      <!-- CAREER MAPPING SECTION -->
+      <div class="section">
+        <h2>🚀 Career Mapping</h2>
+        <div class="content">
+          ${plan.p1 ? `<div class="item"><span class="label">3-6 bulan:</span><span class="value">${plan.p1}</span></div>` : ''}
+          ${plan.p2 ? `<div class="item"><span class="label">1-3 tahun:</span><span class="value">${plan.p2}</span></div>` : ''}
+          ${plan.p3 ? `<div class="item"><span class="label">Skills:</span><span class="value">${plan.p3}</span></div>` : ''}
+          ${plan.p4 ? `<div class="item"><span class="label">Action:</span><span class="value">${plan.p4}</span></div>` : ''}
+          ${!plan.p1 && !plan.p2 && !plan.p3 && !plan.p4 ? '<p class="empty">Belum ada data</p>' : ''}
+        </div>
+      </div>
+      
+      <!-- REFLEKSI SECTION -->
+      <div class="section">
+        <h2>🪞 Refleksi Diri</h2>
+        <div class="content">
+          ${refleksi.r1 ? `<div class="item"><span class="label">1. Penting:</span><span class="value">${refleksi.r1}</span></div>` : ''}
+          ${refleksi.r2 ? `<div class="item"><span class="label">2. Hidup:</span><span class="value">${refleksi.r2}</span></div>` : ''}
+          ${refleksi.r3 ? `<div class="item"><span class="label">3. Ketakutan:</span><span class="value">${refleksi.r3}</span></div>` : ''}
+          ${refleksi.r4 ? `<div class="item"><span class="label">4. Kekuatan:</span><span class="value">${refleksi.r4}</span></div>` : ''}
+          ${refleksi.r5 ? `<div class="item"><span class="label">5. Impian:</span><span class="value">${refleksi.r5}</span></div>` : ''}
+          ${!refleksi.r1 && !refleksi.r2 && !refleksi.r3 && !refleksi.r4 && !refleksi.r5 ? '<p class="empty">Belum ada data</p>' : ''}
+        </div>
+      </div>
+      
+      <div class="footer">
+        <p>Generated on ${new Date().toLocaleDateString('id-ID')} at ${new Date().toLocaleTimeString('id-ID')}</p>
+        <p>FYP - Find Your Purpose © 2026</p>
+      </div>
+    </div>
+  </body>
+  </html>
+  `;
+  
+  // Download as HTML file
+  const element = document.createElement('a');
+  element.setAttribute('href', 'data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  element.setAttribute('download', 'FYP_Result_' + new Date().toLocaleDateString('id-ID').replace(/\//g, '-') + '.html');
+  element.style.display = 'none';
+  document.body.appendChild(element);
+  element.click();
+  document.body.removeChild(element);
+  
+  alert("✅ Report berhasil diunduh! Buka file HTML dengan browser untuk melihat tampilan yang bagus.\n\n💡 Tips: Kamu bisa print ke PDF dari browser (Ctrl+P)");
+}
+
+</script>
+
+</body>
+</html>
